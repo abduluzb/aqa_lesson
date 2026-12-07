@@ -1,10 +1,15 @@
 import time
 
-from pages.base_page import BasePage
+from pages.element_pages import TextBoxPage
 
 
-def test(driver):
-    page = BasePage(driver, 'https://google.com' )
-    page.open()
-    time.sleep(3)
+class TestElements:
+    class TestTextBox:
+
+            def test_text_box(self,driver):
+                text_box_page = TextBoxPage(driver, 'https://demoqa.com/text-box')
+                text_box_page.open()
+                input_data = text_box_page.fill_all_fields()
+                output_data = text_box_page.check_filled_form()
+                assert input_data == output_data
 
