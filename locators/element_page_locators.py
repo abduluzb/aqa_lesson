@@ -27,4 +27,9 @@ class CheckBoxPageLocators:
     TITLE_ITEM = (By.XPATH, ".//*[contains(@class, 'rc-tree-title')]")
     RESULT = (By.XPATH, "//*[@class = 'text-success']")
 
-    #checked_file_checkbox
+class RadioButtonPageLocators:
+    BUTTON_NAME = (By.XPATH, ".//label")
+    ALL_RADIO_BUTTON = (By.XPATH, "//*[@class='col-auto form-check']")
+    RESULT_RADIO_BUTTON = (By.XPATH, "//*[@class = 'text-success']")
+
+    # TEXT_YES_BUTTON = (By.XPATH, '//*[@class=form-check-label'][@for = 'yesRadio']')

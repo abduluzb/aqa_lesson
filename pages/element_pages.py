@@ -1,11 +1,14 @@
 
 import random
 from itertools import count  # Импортируем count (пока в коде не используется)
+from tkinter.constants import YES
+from xml.etree.ElementTree import Element
 
-from selenium.common import TimeoutException  # Исключение при превышении времени ожидания
+from selenium.common import TimeoutException, \
+    ElementNotInteractableException  # Исключение при превышении времени ожидания
 
 # Импортируем локаторы для страниц
-from locators.element_page_locators import TextBoxPageLocators, CheckBoxPageLocators
+from locators.element_page_locators import TextBoxPageLocators, CheckBoxPageLocators, RadioButtonPageLocators
 
 from pages.base_page import BasePage  # Общие методы страниц
 from generator.generator import GenerateData  # Генератор тестовых данных
@@ -91,3 +94,30 @@ class CheckBoxPage(BasePage):  # Страница работы с чекбокс
 
         # Очищаем результаты и возвращаем список
         return [item.replace(' ', '').lower() for item in data_result]
+
+
+class RadioButtonPage(BasePage):
+    locators = RadioButtonPageLocators
+
+    def click_radio_button(self):
+        elements = self.elements_are_present(self.locators.ALL_RADIO_BUTTON)
+
+        for _ in range(len(elements)):
+            random_element = random.choice(elements)
+            text = random_element.find_element(*self.locators.BUTTON_NAME).text
+            if text != "No":
+                random_element.click()
+                break
+            elements.remove(random_element)
+
+        return text
+
+    def result_radio_button(self):
+        try:
+            result_is = self.element_is_visible(self.locators.RESULT_RADIO_BUTTON).text
+            return result_is
+        except TimeoutException:
+            return "Элемент не найден"
+
+
+
