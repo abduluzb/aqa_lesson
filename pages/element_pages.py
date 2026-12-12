@@ -1,28 +1,93 @@
-from locators.element_page_locators import TextBoxPageLocators
-from pages.base_page import BasePage
-from generator.generator import GenerateData
+
+import random
+from itertools import count  # Импортируем count (пока в коде не используется)
+
+from selenium.common import TimeoutException  # Исключение при превышении времени ожидания
+
+# Импортируем локаторы для страниц
+from locators.element_page_locators import TextBoxPageLocators, CheckBoxPageLocators
+
+from pages.base_page import BasePage  # Общие методы страниц
+from generator.generator import GenerateData  # Генератор тестовых данных
 
 
-class TextBoxPage(BasePage):
-    locators = TextBoxPageLocators
-    generate = GenerateData()
+class TextBoxPage(BasePage):  # Наследуем общие методы BasePage
+    locators = TextBoxPageLocators  # Локаторы TextBox
+    generate = GenerateData()  # Создаём объект генератора данных
 
     def fill_all_fields(self):
+        # Получаем тестовые данные
         fullname = self.generate.full_name
         email = self.generate.email
         current_address = self.generate.current_address
         permanent_address = self.generate.parent_address
+
+        # Заполняем поля формы
         self.element_is_visible(self.locators.FULL_NAME).send_keys(fullname)
         self.element_is_visible(self.locators.EMAIL).send_keys(email)
         self.element_is_visible(self.locators.CURRENT_ADDRESS).send_keys(current_address)
         self.element_is_visible(self.locators.PERMANENT_ADDRESS).send_keys(permanent_address)
-        self.element_is_visible(self.locators.SUBMIT).click()
-        return fullname,email, current_address,permanent_address
+
+        self.element_is_visible(self.locators.SUBMIT).click()  # Отправляем форму
+
+        # Возвращаем введённые данные для дальнейшей проверки
+        return fullname, email, current_address, permanent_address
 
 
     def check_filled_form(self):
-        full_name =  self.element_is_visible(self.locators.CREATED_FULL_NAME).text.split(':')[1]
-        email =  self.element_is_visible(self.locators.CREATED_EMAIL).text.split(':')[1]
-        current_address =  self.element_is_visible(self.locators.CREATED_CURRENT_ADDRESS).text.split(':')[1]
-        permanent_address =  self.element_is_visible(self.locators.CREATED_PERMANENT_ADDRESS).text.split(':')[1]
-        return full_name,email,current_address,permanent_address
+        # Получаем текст результата, отделяя значение после двоеточия
+        full_name = self.element_is_visible(self.locators.CREATED_FULL_NAME).text.split(':')[1]
+        email = self.element_is_visible(self.locators.CREATED_EMAIL).text.split(':')[1]
+        current_address = self.element_is_visible(self.locators.CREATED_CURRENT_ADDRESS).text.split(':')[1]
+        permanent_address = self.element_is_visible(self.locators.CREATED_PERMANENT_ADDRESS).text.split(':')[1]
+
+        # Возвращаем данные, отображённые на странице
+        return full_name, email, current_address, permanent_address
+
+
+class CheckBoxPage(BasePage):  # Страница работы с чекбоксами
+    locators = CheckBoxPageLocators()  # Создаём объект локаторов
+
+    def open_full_list(self):
+        while True:  # Повторяем, пока не перестанут находиться элементы
+            try:
+                self.element_is_visible(self.locators.OPEN_D_D_D_FILE, timeout=3).click()
+            except TimeoutException:
+                break  # Прекращаем цикл при таймауте
+
+    def click_random_checkbox(self):
+        item_list = self.elements_are_visible(self.locators.ITEM_LIST)  # Получаем список элементов
+        count = 16  # Количество кликов
+
+        while count != 0:
+            item = item_list[random.randint(1, 15)]  # Выбираем случайный элемент по индексу
+
+            if count > 0:
+                self.go_to_element(item)  # Прокручиваем страницу до элемента
+                item.click()  # Нажимаем на чекбокс
+                count -= 1  # Уменьшаем счётчик кликов
+            else:
+                break  # Выходим из цикла
+
+    def get_checked_checkboxes(self):
+        checked_list = self.elements_are_present(self.locators.CHECKED_ITEMS)  # Получаем отмеченные элементы
+        data = []
+
+        for box in checked_list:
+            # Ищем название внутри отмеченного элемента
+            title_item = box.find_element(*self.locators.TITLE_ITEM)
+            data.append(title_item.text)  # Добавляем название в список
+
+        # Очищаем названия и возвращаем список
+        return [item.replace(' ', '').replace('.doc', '').lower() for item in data]
+
+
+    def checked_result(self):
+        result_list = self.elements_are_present(self.locators.RESULT)  # Получаем элементы результата
+        data_result = []
+
+        for item in result_list:
+            data_result.append(item.text)  # Сохраняем текст каждого элемента
+
+        # Очищаем результаты и возвращаем список
+        return [item.replace(' ', '').lower() for item in data_result]
