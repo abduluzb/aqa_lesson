@@ -4,11 +4,13 @@ from itertools import count  # Импортируем count (пока в код�
 from tkinter.constants import YES
 from xml.etree.ElementTree import Element
 
+from requests import delete
 from selenium.common import TimeoutException, \
     ElementNotInteractableException  # Исключение при превышении времени ожидания
 
 # Импортируем локаторы для страниц
-from locators.element_page_locators import TextBoxPageLocators, CheckBoxPageLocators, RadioButtonPageLocators
+from locators.element_page_locators import TextBoxPageLocators, CheckBoxPageLocators, RadioButtonPageLocators, \
+    WebTablePageLocators
 
 from pages.base_page import BasePage  # Общие методы страниц
 from generator.generator import GenerateData  # Генератор тестовых данных
@@ -118,6 +120,63 @@ class RadioButtonPage(BasePage):
             return result_is
         except TimeoutException:
             return "Элемент не найден"
+
+class WebTablePage(BasePage):
+    locators = WebTablePageLocators
+    generate = GenerateData()
+
+    def add_new_person(self, count=1):
+        data = []
+
+        for _ in range(count):
+            first_name = self.generate.first_name
+            last_name = self.generate.last_name
+            email = self.generate.email
+            age = self.generate.age
+            salary = self.generate.salary_person
+            department = self.generate.department
+
+            self.element_is_visible(self.locators.ADD_BUTTON).click()
+            self.element_is_visible(self.locators.FIRSTNAME_INPUT).send_keys(first_name)
+            self.element_is_visible(self.locators.LASTNAME_INPUT).send_keys(last_name)
+            self.element_is_visible(self.locators.EMAIL_INPUT).send_keys(email)
+            self.element_is_visible(self.locators.AGE_INPUT).send_keys(age)
+            self.element_is_visible(self.locators.SALARY_INPUT).send_keys(salary)
+            self.element_is_visible(self.locators.DEPARTMENT_INPUT).send_keys(department)
+            self.element_is_visible(self.locators.SUBMIT_BUTTON).click()
+
+            data.append(
+                f"{first_name}, {last_name}, {age}, {email}, {salary}, {department}"
+            )
+
+        return data
+
+    def check_new_added_person(self):
+        person_list = self.elements_are_present(self.locators.FULL_PEOPLE_LIST)
+        data = []
+
+        for item in person_list:
+            data.append(", ".join(item.text.split()))
+
+        return data
+
+    def search_some_person(self, key_word):
+        search = self.element_is_visible(self.locators.SEARCH_INPUT)
+        search.click()
+        search.send_keys(key_word)
+        result = self.element_is_present(self.locators.FULL_PEOPLE_LIST)
+        return result
+        # data_person = self.
+
+
+    def check_search_person(self):
+        delete_button = self.element_is_present(self.locators.DELETE_BUTTON)
+        row = delete_button.find_element(*self.locators.ROW_PARENT)
+        return row.text
+
+
+
+
 
 
 

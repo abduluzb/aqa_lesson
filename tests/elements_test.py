@@ -1,7 +1,9 @@
+import random
 import time
 from tkinter import Radiobutton
 
-from pages.element_pages import TextBoxPage, CheckBoxPage,RadioButtonPage
+from pages.element_pages import TextBoxPage, CheckBoxPage, RadioButtonPage, WebTablePage
+
 
 class TestElements:
     class TestTextBox:
@@ -34,8 +36,32 @@ class TestElements:
             print(output)
             assert input_radio == output
 
+    class TestWebTable:
 
+        def test_web_table_add_person(self,driver):
+            web_table_page = WebTablePage(driver, 'https://demoqa.com/webtables')
+            web_table_page.open()
+            person_add = web_table_page.add_new_person()
+            check_person = web_table_page.check_new_added_person()
+            print(person_add)
+            print(check_person)
+            assert person_add[0] in check_person[-1]
 
+        def test_web_table_search_person(self, driver):
+            web_table_page = WebTablePage(driver, 'https://demoqa.com/webtables')
+            web_table_page.open()
 
+            person = web_table_page.add_new_person()[0]
 
+            n = random.randint(0, 5)
+            key_word = person.split(", ")[n]
 
+            print(key_word)
+
+            web_table_page.search_some_person(key_word)
+            table_result = web_table_page.check_search_person()
+
+            print(table_result)
+
+            assert key_word in table_result
+            time.sleep(5)
