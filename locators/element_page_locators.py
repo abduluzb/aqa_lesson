@@ -45,3 +45,6 @@ class WebTablePageLocators:
     #search
     SEARCH_INPUT = (By.XPATH, "//*[@id='searchBox']")
 
+    #update
+    UPDATE_BUTTON = (By.XPATH, "//*[@title = 'Edit']")
+

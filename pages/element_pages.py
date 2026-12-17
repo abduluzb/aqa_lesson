@@ -148,7 +148,6 @@ class WebTablePage(BasePage):
             data.append(
                 f"{first_name}, {last_name}, {age}, {email}, {salary}, {department}"
             )
-
         return data
 
     def check_new_added_person(self):
@@ -173,6 +172,23 @@ class WebTablePage(BasePage):
         delete_button = self.element_is_present(self.locators.DELETE_BUTTON)
         row = delete_button.find_element(*self.locators.ROW_PARENT)
         return row.text
+
+    def update_person_info(self):
+        age_update = self.generate.age
+        self.element_is_visible(self.locators.UPDATE_BUTTON).click()
+        self.element_is_visible(self.locators.AGE_INPUT).clear()
+        self.element_is_visible(self.locators.AGE_INPUT).send_keys(age_update)
+        self.element_is_visible(self.locators.SUBMIT_BUTTON).click()
+        return str (age_update)
+
+    def delete_person(self):
+        self.element_is_visible(self.locators.DELETE_BUTTON).click()
+
+
+    def check_search_person(self):
+        row = self.driver.find_elements(*self.locators.FULL_PEOPLE_LIST)
+        return row
+
 
 
 

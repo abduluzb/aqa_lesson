@@ -50,18 +50,40 @@ class TestElements:
         def test_web_table_search_person(self, driver):
             web_table_page = WebTablePage(driver, 'https://demoqa.com/webtables')
             web_table_page.open()
-
             person = web_table_page.add_new_person()[0]
-
             n = random.randint(0, 5)
             key_word = person.split(", ")[n]
-
-            print(key_word)
-
             web_table_page.search_some_person(key_word)
             table_result = web_table_page.check_search_person()
-
-            print(table_result)
-
             assert key_word in table_result
-            time.sleep(5)
+
+        def test_web_table_update_person_info(self,driver):
+            web_table_page = WebTablePage(driver, 'https://demoqa.com/webtables')
+            web_table_page.open()
+            person = web_table_page.add_new_person()[0]
+            n = random.randint(0, 5)
+            key_word = person.split(", ")[n]
+            web_table_page.search_some_person(key_word)
+            age = web_table_page.update_person_info()
+            print(age)
+            row = web_table_page.check_search_person()
+            print(row)
+            assert age in row
+
+        def test_web_table_delete_person(self,driver):
+            web_table_page = WebTablePage(driver, 'https://demoqa.com/webtables')
+            web_table_page.open()
+            person = web_table_page.add_new_person()[0]
+            n = random.randint(0, 5)
+            key_word = person.split(", ")[n]
+            web_table_page.search_some_person(key_word)
+            web_table_page.delete_person()
+            row = web_table_page.check_search_person()
+            print(row)
+            assert row == []
+
+
+
+
+
+
