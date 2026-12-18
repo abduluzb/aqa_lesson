@@ -1,3 +1,5 @@
+from xml.etree.ElementPath import xpath_tokenizer
+
 from selenium.webdriver.common.by import By
 
 class TextBoxPageLocators:
@@ -41,10 +43,19 @@ class WebTablePageLocators:
     #tables
     FULL_PEOPLE_LIST = (By.XPATH, "//tbody/tr")
     DELETE_BUTTON = (By.XPATH, "//*[@title = 'Delete']")
-    ROW_PARENT = (By.XPATH, ("./ancestor::tr")) #name
+    ROW_PARENT = (By.XPATH, ".//ancestor::tr") #name
     #search
     SEARCH_INPUT = (By.XPATH, "//*[@id='searchBox']")
 
     #update
     UPDATE_BUTTON = (By.XPATH, "//*[@title = 'Edit']")
 
+class ButtonsPageLocators:
+    DOUBLE_CLICK = (By.XPATH, "//*[@id='doubleClickBtn']")
+    RIGHT_CLICK_BUTTON = (By.XPATH, "//*[@id='rightClickBtn']")
+    CLICK_ME_BUTTON = (By.XPATH, "//*[@id='P2L6K']")
+
+    #result
+    SUCCESS_DOUBLE = (By.XPATH, "//*[@id = 'doubleClickMessage']")
+    SUCCESS_RIGHT = (By.XPATH, "//*[@id = 'rightClickMessage']")
+    SUCCESS_CLICK_ME = (By.XPATH, "//*[@id = 'dynamicClickMessage']")

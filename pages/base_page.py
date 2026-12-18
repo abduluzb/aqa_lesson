@@ -1,4 +1,4 @@
-
+from selenium.webdriver.common import action_chains
 # Явные ожидания и готовые условия Selenium
 from selenium.webdriver.support.ui import WebDriverWait as wait
 from selenium.webdriver.support import expected_conditions as EC
@@ -40,3 +40,12 @@ class BasePage:
     # Прокручиваем страницу до нужного элемента
     def go_to_element(self, element):
         self.driver.execute_script('arguments[0].scrollIntoView();', element)
+
+    #
+    def action_double_click(self):
+        pass
+
+    #
+    def action_right_click(self):
+        pass
+

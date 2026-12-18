@@ -2,7 +2,7 @@ import random
 import time
 from tkinter import Radiobutton
 
-from pages.element_pages import TextBoxPage, CheckBoxPage, RadioButtonPage, WebTablePage
+from pages.element_pages import TextBoxPage, CheckBoxPage, RadioButtonPage, WebTablePage, ButtonsPage
 
 
 class TestElements:
@@ -50,25 +50,30 @@ class TestElements:
         def test_web_table_search_person(self, driver):
             web_table_page = WebTablePage(driver, 'https://demoqa.com/webtables')
             web_table_page.open()
-            person = web_table_page.add_new_person()[0]
-            n = random.randint(0, 5)
-            key_word = person.split(", ")[n]
-            web_table_page.search_some_person(key_word)
-            table_result = web_table_page.check_search_person()
-            assert key_word in table_result
+            random_persons = random.randint(1, 5)
+            person_list = web_table_page.add_new_person(random_persons)
+            created_emails = web_table_page.get_email_from_list(person_list)
+            results_persons_list = web_table_page.search_some_person(created_emails)
 
-        def test_web_table_update_person_info(self,driver):
+            assert person_list == results_persons_list, (
+                f"Списка не совпадают: \n"
+                f"Созданный список: {person_list} \n"
+                f"Список из таблицы: {results_persons_list} \n"
+            )
+
+        def test_web_table_update_person_info(self, driver):
             web_table_page = WebTablePage(driver, 'https://demoqa.com/webtables')
             web_table_page.open()
-            person = web_table_page.add_new_person()[0]
-            n = random.randint(0, 5)
-            key_word = person.split(", ")[n]
-            web_table_page.search_some_person(key_word)
-            age = web_table_page.update_person_info()
-            print(age)
-            row = web_table_page.check_search_person()
-            print(row)
-            assert age in row
+
+            random_persons = random.randint(1, 5)
+            person_list = web_table_page.add_new_person(random_persons)
+            created_emails = web_table_page.get_email_from_list(person_list)
+            age_list = web_table_page.update_person_info(created_emails)
+            persons_list_after_update = web_table_page.search_some_person(created_emails)
+
+            print(persons_list_after_update)
+            for age, person, email in zip(age_list, persons_list_after_update, created_emails):
+                assert str(age) in person and email in person, ""
 
         def test_web_table_delete_person(self,driver):
             web_table_page = WebTablePage(driver, 'https://demoqa.com/webtables')
@@ -82,8 +87,11 @@ class TestElements:
             print(row)
             assert row == []
 
+class TestButtonPage:
 
-
+    def test_different_click_on_the_buttons(self,driver):
+        button_page = ButtonsPage(driver, 'https://demoqa.com/buttons')
+        button_page.open()
 
 
 

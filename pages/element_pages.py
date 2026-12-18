@@ -1,5 +1,6 @@
 
 import random
+import time
 from itertools import count  # Импортируем count (пока в коде не используется)
 from tkinter.constants import YES
 from xml.etree.ElementTree import Element
@@ -10,7 +11,7 @@ from selenium.common import TimeoutException, \
 
 # Импортируем локаторы для страниц
 from locators.element_page_locators import TextBoxPageLocators, CheckBoxPageLocators, RadioButtonPageLocators, \
-    WebTablePageLocators
+    WebTablePageLocators, ButtonsPageLocators
 
 from pages.base_page import BasePage  # Общие методы страниц
 from generator.generator import GenerateData  # Генератор тестовых данных
@@ -125,7 +126,7 @@ class WebTablePage(BasePage):
     locators = WebTablePageLocators
     generate = GenerateData()
 
-    def add_new_person(self, count=1):
+    def add_new_person(self, count = 1):
         data = []
 
         for _ in range(count):
@@ -146,9 +147,18 @@ class WebTablePage(BasePage):
             self.element_is_visible(self.locators.SUBMIT_BUTTON).click()
 
             data.append(
-                f"{first_name}, {last_name}, {age}, {email}, {salary}, {department}"
+                f"{first_name} {last_name} {age} {email} {salary} {department}"
             )
         return data
+
+    @staticmethod
+    def get_email_from_list(list_values: list):
+        emails = []
+        for value in list_values:
+            split_values = value.split(" ")
+            emails.append(split_values[3].strip())
+
+        return emails
 
     def check_new_added_person(self):
         person_list = self.elements_are_present(self.locators.FULL_PEOPLE_LIST)
@@ -159,35 +169,57 @@ class WebTablePage(BasePage):
 
         return data
 
-    def search_some_person(self, key_word):
-        search = self.element_is_visible(self.locators.SEARCH_INPUT)
-        search.click()
-        search.send_keys(key_word)
-        result = self.element_is_present(self.locators.FULL_PEOPLE_LIST)
-        return result
-        # data_person = self.
+    def search_some_person(self, key_word: list):
+        found_persons_list = []
+        for email in key_word:
+            search = self.element_is_visible(self.locators.SEARCH_INPUT)
+            search.click()
+            search.clear()
+            search.send_keys(email)
+            result = self.element_is_present(self.locators.FULL_PEOPLE_LIST).text
+            found_persons_list.append(result)
+            search.clear()
 
+        return found_persons_list
 
     def check_search_person(self):
-        delete_button = self.element_is_present(self.locators.DELETE_BUTTON)
-        row = delete_button.find_element(*self.locators.ROW_PARENT)
-        return row.text
+        delete_buttons_els = self.elements_are_visible(self.locators.DELETE_BUTTON)
+        print(len(delete_buttons_els))
+        row_list = []
+        for button_el in delete_buttons_els:
+            row = button_el.find_element(*self.locators.ROW_PARENT).text
+            print(row)
+            row_list.append(row)
+        return row_list
 
-    def update_person_info(self):
-        age_update = self.generate.age
-        self.element_is_visible(self.locators.UPDATE_BUTTON).click()
-        self.element_is_visible(self.locators.AGE_INPUT).clear()
-        self.element_is_visible(self.locators.AGE_INPUT).send_keys(age_update)
-        self.element_is_visible(self.locators.SUBMIT_BUTTON).click()
-        return str (age_update)
+
+    def update_person_info(self, email_list):
+        age_update_list = []
+        for email in email_list:
+            search = self.element_is_visible(self.locators.SEARCH_INPUT)
+            search.click()
+            search.clear()
+            search.send_keys(email)
+            age_generate = self.generate.age
+            self.element_is_visible(self.locators.UPDATE_BUTTON).click()
+            self.element_is_visible(self.locators.AGE_INPUT).clear()
+            self.element_is_visible(self.locators.AGE_INPUT).send_keys(age_generate)
+            self.element_is_visible(self.locators.SUBMIT_BUTTON).click()
+            age_update_list.append(age_generate)
+
+        return age_update_list
 
     def delete_person(self):
         self.element_is_visible(self.locators.DELETE_BUTTON).click()
 
 
-    def check_search_person(self):
-        row = self.driver.find_elements(*self.locators.FULL_PEOPLE_LIST)
-        return row
+
+
+class ButtonsPage(BasePage):
+    locators = ButtonsPageLocators
+
+    def click_on_different_button(self, type_click):
+        pass
 
 
 
